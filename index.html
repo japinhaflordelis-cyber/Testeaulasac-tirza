@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SAC TransformAção - Dashboard</title>
+
+  <style>
+    /* ===============================
+       RESET
+    =============================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --shadow: 0 4px 12px rgba(0,0,0,0.06);
+      --radius: 14px;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    /* ===============================
+       HEADER
+    =============================== */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 24px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      opacity: 0.9;
+    }
+
+    /* ===============================
+       STATUS
+    =============================== */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .status-message {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .loading {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .error {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* ===============================
+       KPI CARDS
+    =============================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card h3 {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .card .value {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    /* ===============================
+       FILTROS
+    =============================== */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .filter-box {
+      background: var(--card);
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .filter-box label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    /* ===============================
+       GRÁFICO
+    =============================== */
+    .chart-container {
+      background: var(--card);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .chart-container h2 {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+    }
+
+    .bar-item {
+      margin-bottom: 14px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 18px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* ===============================
+       TABELA
+    =============================== */
+    .table-container {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: auto;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    thead {
+      background: #eff6ff;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--primary-dark);
+    }
+
+    tr:hover {
+      background: #f8fafc;
+    }
+
+    /* ===============================
+       TAGS
+    =============================== */
+    .tag {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .tag-open {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-closed {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-critical {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* ===============================
+       RESPONSIVO
+    =============================== */
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.5rem;
+      }
+
+      .card .value {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- ===============================
+       CABEÇALHO
+  =============================== -->
+  <header>
+    <h1>SAC TransformAção</h1>
+    <p>Dashboard didático de atendimento ao cliente com leitura de CSV público do Google Sheets</p>
+  </header>
+
+  <!-- ===============================
+       STATUS E ATUALIZAÇÃO
+  =============================== -->
+  <div class="status-bar">
+    <div id="statusMessage" class="status-message loading">
+      Carregando dados...
+    </div>
+
+    <div id="lastUpdate">
+      Última atualização: --
+    </div>
+  </div>
+
+  <!-- ===============================
+       KPI CARDS
+  =============================== -->
+  <section class="cards">
+
+    <div class="card">
+      <h3>Total de Atendimentos</h3>
+      <div class="value" id="totalAtendimentos">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Atendimentos Abertos</h3>
+      <div class="value" id="abertos">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Atendimentos Críticos</h3>
+      <div class="value" id="criticos">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Produto com Mais Registros</h3>
+      <div class="value" id="topProduto">-</div>
+    </div>
+
+  </section>
+
+  <!-- ===============================
+       FILTROS
+  =============================== -->
+  <section class="filters">
+
+    <div class="filter-box">
+      <label>Buscar</label>
+      <input type="text" id="searchInput"
+        placeholder="Cliente, pedido, produto ou status">
+    </div>
+
+    <div class="filter-box">
+      <label>Status</label>
+      <select id="statusFilter">
+        <option value="">Todos</option>
+      </select>
+    </div>
+
+    <div class="filter-box">
+      <label>Prioridade</label>
+      <select id="priorityFilter">
+        <option value="">Todas</option>
+      </select>
+    </div>
+
+  </section>
+
+  <!-- ===============================
+       GRÁFICO
+  =============================== -->
+  <section class="chart-container">
+    <h2>Produtos com Mais Atendimentos</h2>
+    <div id="chartArea"></div>
+  </section>
+
+  <!-- ===============================
+       TABELA
+  =============================== -->
+  <section class="table-container">
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Data</th>
+          <th>Pedido</th>
+          <th>Cliente</th>
+          <th>Produto</th>
+          <th>Categoria</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody id="tableBody"></tbody>
+    </table>
+
+  </section>
+
+</div>
+
+<script>
+  // ===============================
+  // CONFIGURAÇÃO
+  // ===============================
+
+  const CSV_URL =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDAfx9K1SwIpQF9zYl-zgKJ2PqzImSZhGjgbef3BaJ6SBJYwqqy49pEwL6RQxthzhyeX4Su7_zvsx_/pub?gid=0&single=true&output=csv";
+
+  const REFRESH_INTERVAL = 90000; // 90 segundos
+
+  let allData = [];
+
+  // ===============================
+  // ELEMENTOS
+  // ===============================
+
+  const tableBody = document.getElementById("tableBody");
+  const searchInput = document.getElementById("searchInput");
+  const statusFilter = document.getElementById("statusFilter");
+  const priorityFilter = document.getElementById("priorityFilter");
+  const statusMessage = document.getElementById("statusMessage");
+  const lastUpdate = document.getElementById("lastUpdate");
+
+  // ===============================
+  // FUNÇÃO PARA EVITAR XSS
+  // Escapa conteúdo antes de inserir no HTML
+  // ===============================
+
+  function escapeHTML(value) {
+    if (value === null || value === undefined) return "-";
+
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // ===============================
+  // PARSE CSV
+  // ===============================
+
+  function parseCSV(text) {
+
+    const lines = text.trim().split("\n");
+
+    if (lines.length < 2) {
+      return [];
+    }
+
+    const headers = lines[0]
+      .split(",")
+      .map(h => h.trim());
+
+    return lines.slice(1).map(line => {
+
+      const values = line.split(",");
+
+      const row = {};
+
+      headers.forEach((header, index) => {
+        row[header] = values[index]
+          ? values[index].trim()
+          : "";
+      });
+
+      return row;
+    });
+  }
+
+  // ===============================
+  // CARREGAR CSV
+  // ===============================
+
+  async function loadCSV() {
+
+    try {
+
+      statusMessage.className = "status-message loading";
+      statusMessage.textContent = "Carregando dados...";
+
+      const response = await fetch(CSV_URL);
+
+      if (!response.ok) {
+        throw new Error("Erro ao carregar CSV");
+      }
+
+      const csvText = await response.text();
+
+      allData = parseCSV(csvText);
+
+      renderDashboard(allData);
+
+      updateFilters(allData);
+
+      statusMessage.className = "status-message success";
+      statusMessage.textContent = "Dados atualizados com sucesso";
+
+      const now = new Date();
+
+      lastUpdate.textContent =
+        "Última atualização: " +
+        now.toLocaleDateString("pt-BR") +
+        " " +
+        now.toLocaleTimeString("pt-BR");
+
+    } catch (error) {
+
+      console.error(error);
+
+      statusMessage.className = "status-message error";
+      statusMessage.textContent =
+        "Erro ao carregar o CSV";
+
+    }
+  }
+
+  // ===============================
+  // RENDER DASHBOARD
+  // ===============================
+
+  function renderDashboard(data) {
+
+    renderKPIs(data);
+    renderTable(data);
+    renderChart(data);
+  }
+
+  // ===============================
+  // KPI CARDS
+  // ===============================
+
+  function renderKPIs(data) {
+
+    document.getElementById("totalAtendimentos")
+      .textContent = data.length;
+
+    // Atendimentos abertos
+    const abertos = data.filter(item =>
+      (item.Status || "").toLowerCase().includes("aberto")
+    ).length;
+
+    document.getElementById("abertos")
+      .textContent = abertos;
+
+    // Críticos
+    const criticos = data.filter(item =>
+      (item.Prioridade || "").toLowerCase().includes("crítica") ||
+      (item.Prioridade || "").toLowerCase().includes("critica")
+    ).length;
+
+    document.getElementById("criticos")
+      .textContent = criticos;
+
+    // Produto mais frequente
+    const produtos = {};
+
+    data.forEach(item => {
+
+      const produto = item.Produto || "Não informado";
+
+      produtos[produto] =
+        (produtos[produto] || 0) + 1;
+    });
+
+    let topProduto = "-";
+    let maior = 0;
+
+    for (const produto in produtos) {
+      if (produtos[produto] > maior) {
+        maior = produtos[produto];
+        topProduto = produto;
+      }
+    }
+
+    document.getElementById("topProduto")
+      .textContent = topProduto;
+  }
+
+  // ===============================
+  // TABELA
+  // ===============================
+
+  function renderTable(data) {
+
+    tableBody.innerHTML = "";
+
+    if (data.length === 0) {
+
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="8">Nenhum registro encontrado.</td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    data.forEach(item => {
+
+      const status = escapeHTML(item.Status || "-");
+      const prioridade = escapeHTML(item.Prioridade || "-");
+
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td>${escapeHTML(item.ID)}</td>
+        <td>${escapeHTML(item.Data_Abertura)}</td>
+        <td>${escapeHTML(item.Numero_Pedido)}</td>
+        <td>${escapeHTML(item.Nome_Cliente)}</td>
+        <td>${escapeHTML(item.Produto)}</td>
+        <td>${escapeHTML(item.Categoria)}</td>
+        <td>${prioridade}</td>
+        <td>
+          <span class="tag ${status.toLowerCase().includes('aberto') ? 'tag-open' : 'tag-closed'}">
+            ${status}
+          </span>
+        </td>
+      `;
+
+      tableBody.appendChild(row);
+    });
+  }
+
+  // ===============================
+  // GRÁFICO
+  // ===============================
+
+  function renderChart(data) {
+
+    const chartArea = document.getElementById("chartArea");
+
+    chartArea.innerHTML = "";
+
+    const produtos = {};
+
+    data.forEach(item => {
+
+      const produto = item.Produto || "Não informado";
+
+      produtos[produto] =
+        (produtos[produto] || 0) + 1;
+    });
+
+    const sorted = Object.entries(produtos)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const max = sorted.length > 0
+      ? sorted[0][1]
+      : 1;
+
+    sorted.forEach(([produto, total]) => {
+
+      const percentage = (total / max) * 100;
+
+      const bar = document.createElement("div");
+
+      bar.className = "bar-item";
+
+      bar.innerHTML = `
+        <div class="bar-label">
+          <span>${escapeHTML(produto)}</span>
+          <span>${total}</span>
+        </div>
+
+        <div class="bar-bg">
+          <div class="bar-fill"
+            style="width:${percentage}%">
+          </div>
+        </div>
+      `;
+
+      chartArea.appendChild(bar);
+    });
+  }
+
+  // ===============================
+  // FILTROS
+  // ===============================
+
+  function updateFilters(data) {
+
+    // Status únicos
+    const statuses = [
+      ...new Set(data.map(item => item.Status || ""))
+    ];
+
+    statusFilter.innerHTML =
+      `<option value="">Todos</option>`;
+
+    statuses.forEach(status => {
+
+      if (!status) return;
+
+      const option =
+        document.createElement("option");
+
+      option.value = status;
+      option.textContent = status;
+
+      statusFilter.appendChild(option);
+    });
+
+    // Prioridades únicas
+    const priorities = [
+      ...new Set(data.map(item => item.Prioridade || ""))
+    ];
+
+    priorityFilter.innerHTML =
+      `<option value="">Todas</option>`;
+
+    priorities.forEach(priority => {
+
+      if (!priority) return;
+
+      const option =
+        document.createElement("option");
+
+      option.value = priority;
+      option.textContent = priority;
+
+      priorityFilter.appendChild(option);
+    });
+  }
+
+  // ===============================
+  // FILTRAGEM
+  // ===============================
+
+  function applyFilters() {
+
+    const search =
+      searchInput.value.toLowerCase();
+
+    const status =
+      statusFilter.value.toLowerCase();
+
+    const priority =
+      priorityFilter.value.toLowerCase();
+
+    const filtered = allData.filter(item => {
+
+      const cliente =
+        (item.Nome_Cliente || "").toLowerCase();
+
+      const pedido =
+        (item.Numero_Pedido || "").toLowerCase();
+
+      const produto =
+        (item.Produto || "").toLowerCase();
+
+      const itemStatus =
+        (item.Status || "").toLowerCase();
+
+      const itemPriority =
+        (item.Prioridade || "").toLowerCase();
+
+      const matchesSearch =
+        cliente.includes(search) ||
+        pedido.includes(search) ||
+        produto.includes(search) ||
+        itemStatus.includes(search);
+
+      const matchesStatus =
+        !status ||
+        itemStatus === status;
+
+      const matchesPriority =
+        !priority ||
+        itemPriority === priority;
+
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesPriority
+      );
+    });
+
+    renderDashboard(filtered);
+  }
+
+  // ===============================
+  // EVENTOS
+  // ===============================
+
+  searchInput.addEventListener(
+    "input",
+    applyFilters
+  );
+
+  statusFilter.addEventListener(
+    "change",
+    applyFilters
+  );
+
+  priorityFilter.addEventListener(
+    "change",
+    applyFilters
+  );
+
+  // ===============================
+  // AUTO UPDATE
+  // ===============================
+
+  loadCSV();
+
+  setInterval(() => {
+    loadCSV();
+  }, REFRESH_INTERVAL);
+
+</script>
+
+</body>
+</html>
