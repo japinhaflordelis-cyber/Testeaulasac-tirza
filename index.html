@@ -3,813 +3,1763 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>SAC TransformAção - Dashboard</title>
+  <title>SAC TransformAção — Dashboard Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <style>
-    /* ===============================
-       RESET
-    =============================== */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --bg-void:        #08090d;
+      --bg-panel:       #0f1118;
+      --bg-card:        #13161f;
+      --bg-card-hover:  #181c28;
+      --bg-input:       #0d1017;
+
+      --orange:         #ff6b2b;
+      --orange-glow:    rgba(255,107,43,0.18);
+      --orange-dim:     rgba(255,107,43,0.08);
+      --purple:         #8b5cf6;
+      --purple-glow:    rgba(139,92,246,0.18);
+      --purple-dim:     rgba(139,92,246,0.08);
+      --cyan:           #38bdf8;
+      --cyan-glow:      rgba(56,189,248,0.18);
+      --cyan-dim:       rgba(56,189,248,0.08);
+
+      --text-primary:   #f0f2f8;
+      --text-secondary: #8892a4;
+      --text-muted:     #4a5468;
+      --border:         rgba(255,255,255,0.06);
+      --border-bright:  rgba(255,255,255,0.12);
+
+      --success:        #22d3a0;
+      --danger:         #f43f5e;
+      --warning:        #fbbf24;
+
+      --radius-sm:      8px;
+      --radius-md:      14px;
+      --radius-lg:      20px;
+      --radius-xl:      28px;
+
+      --shadow-card:    0 4px 32px rgba(0,0,0,0.45);
+      --shadow-glow-o:  0 0 40px rgba(255,107,43,0.12);
+      --shadow-glow-p:  0 0 40px rgba(139,92,246,0.12);
+      --shadow-glow-c:  0 0 40px rgba(56,189,248,0.10);
+
+      --font-display:   'Syne', sans-serif;
+      --font-body:      'DM Sans', sans-serif;
+
+      --transition:     all 0.22s cubic-bezier(.4,0,.2,1);
     }
 
-    :root {
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --warning: #f59e0b;
-      --shadow: 0 4px 12px rgba(0,0,0,0.06);
-      --radius: 14px;
-    }
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
 
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
+      font-family: var(--font-body);
+      background: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 1400px;
-      margin: auto;
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
     }
 
-    /* ===============================
-       HEADER
-    =============================== */
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white;
-      padding: 24px;
-      border-radius: var(--radius);
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
+    /* Ambient gradient blobs */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: -10%;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    header h1 {
-      font-size: 2rem;
-      margin-bottom: 8px;
+    .blob-orange {
+      position: fixed;
+      bottom: -15%;
+      right: -5%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, rgba(255,107,43,0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    header p {
-      opacity: 0.9;
+    /* ============================================================
+       LAYOUT WRAPPER
+    ============================================================ */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
     }
 
-    /* ===============================
-       STATUS
-    =============================== */
-    .status-bar {
+    /* ============================================================
+       SIDEBAR
+    ============================================================ */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 20px;
+      flex-direction: column;
+      padding: 28px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 0 24px 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .sidebar-logo .logo-mark {
+      display: flex;
       align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
     }
 
-    .status-message {
-      padding: 10px 14px;
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--orange), var(--purple));
       border-radius: 10px;
-      font-size: 14px;
-      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 0 20px var(--orange-glow);
     }
 
-    .loading {
-      background: #dbeafe;
-      color: #1d4ed8;
+    .logo-text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: linear-gradient(90deg, var(--orange), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
-    .error {
-      background: #fee2e2;
-      color: #b91c1c;
+    .logo-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
-    .success {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    /* ===============================
-       KPI CARDS
-    =============================== */
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    .card h3 {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-
-    .card .value {
-      font-size: 2rem;
-      font-weight: bold;
-    }
-
-    /* ===============================
-       FILTROS
-    =============================== */
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-
-    .filter-box {
-      background: var(--card);
-      padding: 16px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .filter-box label {
-      display: block;
-      font-size: 14px;
+    .nav-section {
+      padding: 0 16px;
       margin-bottom: 8px;
-      font-weight: bold;
     }
 
-    input, select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .nav-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
       font-size: 14px;
-      outline: none;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      margin-bottom: 2px;
     }
 
-    input:focus,
-    select:focus {
-      border-color: var(--primary);
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border);
     }
 
-    /* ===============================
-       GRÁFICO
-    =============================== */
-    .chart-container {
-      background: var(--card);
-      padding: 20px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      margin-bottom: 24px;
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--orange-dim), var(--purple-dim));
+      color: var(--orange);
+      border-color: var(--orange-glow);
+    }
+
+    .nav-item .nav-icon { font-size: 16px; min-width: 20px; text-align: center; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--orange);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .status-pill.loading { background: rgba(251,191,36,0.1); color: var(--warning); }
+    .status-pill.success { background: rgba(34,211,160,0.1); color: var(--success); }
+    .status-pill.error   { background: rgba(244,63,94,0.1);  color: var(--danger); }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-pill.loading .status-dot { background: var(--warning); animation: pulse 1.5s infinite; }
+    .status-pill.success .status-dot { background: var(--success); }
+    .status-pill.error   .status-dot { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ============================================================
+       MAIN CONTENT
+    ============================================================ */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ============================================================
+       TOP BAR
+    ============================================================ */
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      flex: 1;
+    }
+
+    .topbar-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-refresh {
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-body);
+    }
+
+    .btn-refresh:hover {
+      background: var(--orange-dim);
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .btn-refresh.spinning .refresh-icon {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============================================================
+       PAGE CONTENT
+    ============================================================ */
+    .page {
+      padding: 32px;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      gap: 28px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       SECTION HEADER
+    ============================================================ */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .section-title span {
+      background: linear-gradient(90deg, var(--orange), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       KPI CARDS
+    ============================================================ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: default;
     }
 
-    .chart-container h2 {
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .kpi-card.kpi-orange::before { background: linear-gradient(90deg, var(--orange), transparent); }
+    .kpi-card.kpi-purple::before { background: linear-gradient(90deg, var(--purple), transparent); }
+    .kpi-card.kpi-cyan::before   { background: linear-gradient(90deg, var(--cyan), transparent); }
+    .kpi-card.kpi-green::before  { background: linear-gradient(90deg, var(--success), transparent); }
+
+    .kpi-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card.kpi-orange .kpi-value { color: var(--orange); }
+    .kpi-card.kpi-purple .kpi-value { color: var(--purple); }
+    .kpi-card.kpi-cyan   .kpi-value { color: var(--cyan); }
+    .kpi-card.kpi-green  .kpi-value { color: var(--success); }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 28px;
+      opacity: 0.12;
+    }
+
+    /* ============================================================
+       FILTERS PANEL
+    ============================================================ */
+    .filters-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr) auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .filter-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .filter-input, .filter-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: var(--font-body);
+      outline: none;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    .filter-input:focus, .filter-select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px var(--orange-dim);
+    }
+
+    .filter-input::placeholder { color: var(--text-muted); }
+    .filter-select option { background: var(--bg-panel); color: var(--text-primary); }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border-bright);
+      color: var(--text-secondary);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-clear:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ============================================================
+       CATEGORY TABS
+    ============================================================ */
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tab {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-tab:hover {
+      border-color: var(--border-bright);
+      color: var(--text-primary);
+    }
+
+    .cat-tab.active {
+      background: linear-gradient(135deg, var(--orange), var(--purple));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 16px var(--orange-glow);
+    }
+
+    .cat-count {
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .cat-tab:not(.active) .cat-count {
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CHART SECTION
+    ============================================================ */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .chart-card-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
       margin-bottom: 20px;
-      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .bar-item {
-      margin-bottom: 14px;
+    .chart-card-title::before {
+      content: '';
+      display: block;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
     }
 
-    .bar-label {
+    .chart-card:nth-child(1) .chart-card-title::before { background: var(--orange); }
+    .chart-card:nth-child(2) .chart-card-title::before { background: var(--purple); }
+
+    /* Bar chart */
+    .bar-item { margin-bottom: 16px; }
+
+    .bar-meta {
       display: flex;
       justify-content: space-between;
       margin-bottom: 6px;
-      font-size: 14px;
     }
 
-    .bar-bg {
+    .bar-name { font-size: 13px; color: var(--text-secondary); }
+    .bar-val  { font-size: 13px; font-weight: 700; }
+
+    .bar-track {
       width: 100%;
-      background: #e2e8f0;
+      height: 8px;
+      background: rgba(255,255,255,0.05);
       border-radius: 999px;
       overflow: hidden;
-      height: 18px;
     }
 
     .bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #2563eb, #60a5fa);
       border-radius: 999px;
-      transition: width 0.5s ease;
+      transition: width 0.6s cubic-bezier(.4,0,.2,1);
+      position: relative;
     }
 
-    /* ===============================
-       TABELA
-    =============================== */
-    .table-container {
-      background: var(--card);
-      border-radius: var(--radius);
-      overflow: auto;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+    .bar-fill::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 999px;
     }
+
+    /* Donut chart (CSS only) */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .donut {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .donut-hole {
+      position: absolute;
+      inset: 24px;
+      background: var(--bg-card);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .donut-pct {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .donut-pct-label { font-size: 10px; color: var(--text-muted); }
+
+    .donut-legend { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name { color: var(--text-secondary); flex: 1; }
+    .legend-val  { font-weight: 700; color: var(--text-primary); }
+
+    /* ============================================================
+       TABLE
+    ============================================================ */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .table-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .table-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .table-wrapper { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 900px;
+      min-width: 860px;
     }
 
-    thead {
-      background: #eff6ff;
-    }
-
-    th, td {
-      padding: 14px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
+    thead tr {
+      background: rgba(255,255,255,0.02);
     }
 
     th {
-      color: var(--primary-dark);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition);
     }
 
-    tr:hover {
-      background: #f8fafc;
+    th:hover { color: var(--text-secondary); }
+    th.sort-asc::after  { content: ' ↑'; color: var(--orange); }
+    th.sort-desc::after { content: ' ↓'; color: var(--orange); }
+
+    td {
+      padding: 14px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: background 0.15s;
     }
 
-    /* ===============================
-       TAGS
-    =============================== */
+    tr:last-child td { border-bottom: none; }
+
+    tbody tr:hover td { background: var(--bg-card-hover); color: var(--text-primary); }
+
+    .td-id { font-family: monospace; font-size: 12px; color: var(--text-muted); }
+    .td-cliente { font-weight: 600; color: var(--text-primary); }
+
+    /* Tags */
     .tag {
-      display: inline-block;
-      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: bold;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: capitalize;
+      white-space: nowrap;
     }
 
-    .tag-open {
-      background: #fef3c7;
-      color: #92400e;
+    .tag-aberto    { background: rgba(251,191,36,0.12);  color: var(--warning);  border: 1px solid rgba(251,191,36,0.25); }
+    .tag-fechado   { background: rgba(34,211,160,0.12);  color: var(--success);  border: 1px solid rgba(34,211,160,0.25); }
+    .tag-critica   { background: rgba(244,63,94,0.12);   color: var(--danger);   border: 1px solid rgba(244,63,94,0.25); }
+    .tag-alta      { background: rgba(255,107,43,0.12);  color: var(--orange);   border: 1px solid rgba(255,107,43,0.25); }
+    .tag-media     { background: rgba(139,92,246,0.12);  color: var(--purple);   border: 1px solid rgba(139,92,246,0.25); }
+    .tag-baixa     { background: rgba(56,189,248,0.12);  color: var(--cyan);     border: 1px solid rgba(56,189,248,0.25); }
+    .tag-default   { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Priority dot */
+    .prio-dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block;
     }
 
-    .tag-closed {
-      background: #dcfce7;
-      color: #166534;
+    /* Empty state */
+    .empty-state {
+      padding: 60px 24px;
+      text-align: center;
+      color: var(--text-muted);
     }
 
-    .tag-critical {
-      background: #fee2e2;
-      color: #991b1b;
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+    .empty-text { font-size: 14px; }
+
+    /* Pagination */
+    .pagination {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
     }
 
-    /* ===============================
-       RESPONSIVO
-    =============================== */
-    @media (max-width: 768px) {
-      header h1 {
-        font-size: 1.5rem;
+    .page-info { font-size: 12px; color: var(--text-muted); }
+
+    .page-btns { display: flex; gap: 6px; }
+
+    .page-btn {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+      font-family: var(--font-body);
+    }
+
+    .page-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .page-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ============================================================
+       ANALYTICS PAGE
+    ============================================================ */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    .mini-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mini-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .mini-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .mini-value { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1100px) {
+      .filters-panel { grid-template-columns: 1fr 1fr 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .analytics-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        gap: 8px;
       }
 
-      .card .value {
-        font-size: 1.6rem;
-      }
+      .sidebar-logo { padding: 0; border: none; margin: 0; }
+      .logo-sub { display: none; }
+
+      .nav-section { padding: 0; display: flex; flex-direction: row; gap: 4px; margin: 0; }
+      .nav-label { display: none; }
+      .nav-item { padding: 6px 10px; font-size: 12px; }
+      .nav-badge { display: none; }
+
+      .sidebar-footer { display: none; }
+
+      .page { padding: 16px; }
+
+      .filters-panel { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .analytics-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 12px 16px; }
     }
+
+    /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--orange); }
+
+    /* ============================================================
+       SKELETON LOADER
+    ============================================================ */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+
+    .skeleton-row td { padding: 14px 16px; }
+    .skeleton-cell { height: 14px; }
   </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="blob-orange"></div>
 
-  <!-- ===============================
-       CABEÇALHO
-  =============================== -->
-  <header>
-    <h1>SAC TransformAção</h1>
-    <p>Dashboard didático de atendimento ao cliente com leitura de CSV público do Google Sheets</p>
-  </header>
+<div class="app">
 
-  <!-- ===============================
-       STATUS E ATUALIZAÇÃO
-  =============================== -->
-  <div class="status-bar">
-    <div id="statusMessage" class="status-message loading">
-      Carregando dados...
+  <!-- ============================================================
+       SIDEBAR
+  ============================================================ -->
+  <aside class="sidebar">
+
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">⚡</div>
+        <span class="logo-text">SAC Premium</span>
+      </div>
+      <div class="logo-sub">TransformAção Dashboard</div>
     </div>
 
-    <div id="lastUpdate">
-      Última atualização: --
-    </div>
-  </div>
+    <div class="nav-section">
+      <div class="nav-label">Menu</div>
 
-  <!-- ===============================
-       KPI CARDS
-  =============================== -->
-  <section class="cards">
+      <div class="nav-item active" data-page="overview">
+        <span class="nav-icon">📊</span>
+        Visão Geral
+        <span class="nav-badge" id="badgeTotal">0</span>
+      </div>
 
-    <div class="card">
-      <h3>Total de Atendimentos</h3>
-      <div class="value" id="totalAtendimentos">0</div>
-    </div>
+      <div class="nav-item" data-page="atendimentos">
+        <span class="nav-icon">📋</span>
+        Atendimentos
+      </div>
 
-    <div class="card">
-      <h3>Atendimentos Abertos</h3>
-      <div class="value" id="abertos">0</div>
-    </div>
+      <div class="nav-item" data-page="categorias">
+        <span class="nav-icon">🗂️</span>
+        Categorias
+      </div>
 
-    <div class="card">
-      <h3>Atendimentos Críticos</h3>
-      <div class="value" id="criticos">0</div>
-    </div>
-
-    <div class="card">
-      <h3>Produto com Mais Registros</h3>
-      <div class="value" id="topProduto">-</div>
+      <div class="nav-item" data-page="analytics">
+        <span class="nav-icon">📈</span>
+        Analytics
+      </div>
     </div>
 
-  </section>
+    <div class="sidebar-footer">
+      <div id="statusPill" class="status-pill loading">
+        <div class="status-dot"></div>
+        <span id="statusText">Carregando...</span>
+      </div>
+      <div id="lastUpdate" style="font-size:11px;color:var(--text-muted);margin-top:8px;padding:0 4px;">
+        Atualização automática a cada 90s
+      </div>
+    </div>
+  </aside>
 
-  <!-- ===============================
-       FILTROS
-  =============================== -->
-  <section class="filters">
+  <!-- ============================================================
+       MAIN
+  ============================================================ -->
+  <div class="main">
 
-    <div class="filter-box">
-      <label>Buscar</label>
-      <input type="text" id="searchInput"
-        placeholder="Cliente, pedido, produto ou status">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">📊 Visão Geral</div>
+      <div class="topbar-meta" id="topbarMeta">—</div>
+      <button class="btn-refresh" id="btnRefresh" onclick="manualRefresh()">
+        <span class="refresh-icon">↻</span> Atualizar
+      </button>
     </div>
 
-    <div class="filter-box">
-      <label>Status</label>
-      <select id="statusFilter">
-        <option value="">Todos</option>
-      </select>
-    </div>
-
-    <div class="filter-box">
-      <label>Prioridade</label>
-      <select id="priorityFilter">
-        <option value="">Todas</option>
-      </select>
-    </div>
-
-  </section>
-
-  <!-- ===============================
-       GRÁFICO
-  =============================== -->
-  <section class="chart-container">
-    <h2>Produtos com Mais Atendimentos</h2>
-    <div id="chartArea"></div>
-  </section>
-
-  <!-- ===============================
-       TABELA
-  =============================== -->
-  <section class="table-container">
-
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Data</th>
-          <th>Pedido</th>
-          <th>Cliente</th>
-          <th>Produto</th>
-          <th>Categoria</th>
-          <th>Prioridade</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-
-      <tbody id="tableBody"></tbody>
-    </table>
-
-  </section>
-
-</div>
-
-<script>
-  // ===============================
-  // CONFIGURAÇÃO
-  // ===============================
-
-  const CSV_URL =
-    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDAfx9K1SwIpQF9zYl-zgKJ2PqzImSZhGjgbef3BaJ6SBJYwqqy49pEwL6RQxthzhyeX4Su7_zvsx_/pub?gid=0&single=true&output=csv";
-
-  const REFRESH_INTERVAL = 90000; // 90 segundos
-
-  let allData = [];
-
-  // ===============================
-  // ELEMENTOS
-  // ===============================
-
-  const tableBody = document.getElementById("tableBody");
-  const searchInput = document.getElementById("searchInput");
-  const statusFilter = document.getElementById("statusFilter");
-  const priorityFilter = document.getElementById("priorityFilter");
-  const statusMessage = document.getElementById("statusMessage");
-  const lastUpdate = document.getElementById("lastUpdate");
-
-  // ===============================
-  // FUNÇÃO PARA EVITAR XSS
-  // Escapa conteúdo antes de inserir no HTML
-  // ===============================
-
-  function escapeHTML(value) {
-    if (value === null || value === undefined) return "-";
-
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
-
-  // ===============================
-  // PARSE CSV
-  // ===============================
-
-  function parseCSV(text) {
-
-    const lines = text.trim().split("\n");
-
-    if (lines.length < 2) {
-      return [];
-    }
-
-    const headers = lines[0]
-      .split(",")
-      .map(h => h.trim());
-
-    return lines.slice(1).map(line => {
-
-      const values = line.split(",");
-
-      const row = {};
-
-      headers.forEach((header, index) => {
-        row[header] = values[index]
-          ? values[index].trim()
-          : "";
-      });
-
-      return row;
-    });
-  }
-
-  // ===============================
-  // CARREGAR CSV
-  // ===============================
-
-  async function loadCSV() {
-
-    try {
-
-      statusMessage.className = "status-message loading";
-      statusMessage.textContent = "Carregando dados...";
-
-      const response = await fetch(CSV_URL);
-
-      if (!response.ok) {
-        throw new Error("Erro ao carregar CSV");
-      }
-
-      const csvText = await response.text();
-
-      allData = parseCSV(csvText);
-
-      renderDashboard(allData);
-
-      updateFilters(allData);
-
-      statusMessage.className = "status-message success";
-      statusMessage.textContent = "Dados atualizados com sucesso";
-
-      const now = new Date();
-
-      lastUpdate.textContent =
-        "Última atualização: " +
-        now.toLocaleDateString("pt-BR") +
-        " " +
-        now.toLocaleTimeString("pt-BR");
-
-    } catch (error) {
-
-      console.error(error);
-
-      statusMessage.className = "status-message error";
-      statusMessage.textContent =
-        "Erro ao carregar o CSV";
-
-    }
-  }
-
-  // ===============================
-  // RENDER DASHBOARD
-  // ===============================
-
-  function renderDashboard(data) {
-
-    renderKPIs(data);
-    renderTable(data);
-    renderChart(data);
-  }
-
-  // ===============================
-  // KPI CARDS
-  // ===============================
-
-  function renderKPIs(data) {
-
-    document.getElementById("totalAtendimentos")
-      .textContent = data.length;
-
-    // Atendimentos abertos
-    const abertos = data.filter(item =>
-      (item.Status || "").toLowerCase().includes("aberto")
-    ).length;
-
-    document.getElementById("abertos")
-      .textContent = abertos;
-
-    // Críticos
-    const criticos = data.filter(item =>
-      (item.Prioridade || "").toLowerCase().includes("crítica") ||
-      (item.Prioridade || "").toLowerCase().includes("critica")
-    ).length;
-
-    document.getElementById("criticos")
-      .textContent = criticos;
-
-    // Produto mais frequente
-    const produtos = {};
-
-    data.forEach(item => {
-
-      const produto = item.Produto || "Não informado";
-
-      produtos[produto] =
-        (produtos[produto] || 0) + 1;
-    });
-
-    let topProduto = "-";
-    let maior = 0;
-
-    for (const produto in produtos) {
-      if (produtos[produto] > maior) {
-        maior = produtos[produto];
-        topProduto = produto;
-      }
-    }
-
-    document.getElementById("topProduto")
-      .textContent = topProduto;
-  }
-
-  // ===============================
-  // TABELA
-  // ===============================
-
-  function renderTable(data) {
-
-    tableBody.innerHTML = "";
-
-    if (data.length === 0) {
-
-      tableBody.innerHTML = `
-        <tr>
-          <td colspan="8">Nenhum registro encontrado.</td>
-        </tr>
-      `;
-
-      return;
-    }
-
-    data.forEach(item => {
-
-      const status = escapeHTML(item.Status || "-");
-      const prioridade = escapeHTML(item.Prioridade || "-");
-
-      const row = document.createElement("tr");
-
-      row.innerHTML = `
-        <td>${escapeHTML(item.ID)}</td>
-        <td>${escapeHTML(item.Data_Abertura)}</td>
-        <td>${escapeHTML(item.Numero_Pedido)}</td>
-        <td>${escapeHTML(item.Nome_Cliente)}</td>
-        <td>${escapeHTML(item.Produto)}</td>
-        <td>${escapeHTML(item.Categoria)}</td>
-        <td>${prioridade}</td>
-        <td>
-          <span class="tag ${status.toLowerCase().includes('aberto') ? 'tag-open' : 'tag-closed'}">
-            ${status}
-          </span>
-        </td>
-      `;
-
-      tableBody.appendChild(row);
-    });
-  }
-
-  // ===============================
-  // GRÁFICO
-  // ===============================
-
-  function renderChart(data) {
-
-    const chartArea = document.getElementById("chartArea");
-
-    chartArea.innerHTML = "";
-
-    const produtos = {};
-
-    data.forEach(item => {
-
-      const produto = item.Produto || "Não informado";
-
-      produtos[produto] =
-        (produtos[produto] || 0) + 1;
-    });
-
-    const sorted = Object.entries(produtos)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
-
-    const max = sorted.length > 0
-      ? sorted[0][1]
-      : 1;
-
-    sorted.forEach(([produto, total]) => {
-
-      const percentage = (total / max) * 100;
-
-      const bar = document.createElement("div");
-
-      bar.className = "bar-item";
-
-      bar.innerHTML = `
-        <div class="bar-label">
-          <span>${escapeHTML(produto)}</span>
-          <span>${total}</span>
+    <!-- ============================================================
+         PAGE: OVERVIEW
+    ============================================================ -->
+    <div class="page active" id="page-overview">
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-orange">
+          <div class="kpi-label">Total de Atendimentos</div>
+          <div class="kpi-value" id="kpiTotal">—</div>
+          <div class="kpi-sub">registros carregados</div>
+          <div class="kpi-icon">📋</div>
         </div>
 
-        <div class="bar-bg">
-          <div class="bar-fill"
-            style="width:${percentage}%">
+        <div class="kpi-card kpi-cyan">
+          <div class="kpi-label">Atendimentos Abertos</div>
+          <div class="kpi-value" id="kpiAbertos">—</div>
+          <div class="kpi-sub">aguardando resolução</div>
+          <div class="kpi-icon">🔓</div>
+        </div>
+
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-label">Prioridade Crítica</div>
+          <div class="kpi-value" id="kpiCriticos">—</div>
+          <div class="kpi-sub">atenção imediata</div>
+          <div class="kpi-icon">🚨</div>
+        </div>
+
+        <div class="kpi-card kpi-green">
+          <div class="kpi-label">Top Produto</div>
+          <div class="kpi-value" id="kpiTopProduto" style="font-size:1.1rem;padding-top:4px;">—</div>
+          <div class="kpi-sub">mais atendimentos</div>
+          <div class="kpi-icon">📦</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-card-title">Top Produtos por Atendimento</div>
+          <div id="chartProdutos"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-title">Distribuição por Status</div>
+          <div class="donut-wrap">
+            <div class="donut" id="donutEl"></div>
+            <div class="donut-legend" id="donutLegend"></div>
           </div>
         </div>
-      `;
+      </div>
 
-      chartArea.appendChild(bar);
+      <!-- Category tabs preview -->
+      <div class="table-card">
+        <div class="table-head">
+          <div class="table-title">Últimos Atendimentos</div>
+          <span class="table-count" id="latestCount">— registros</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="latestBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================================
+         PAGE: ATENDIMENTOS
+    ============================================================ -->
+    <div class="page" id="page-atendimentos">
+
+      <!-- Filters -->
+      <div class="filters-panel">
+        <div class="filter-group">
+          <label class="filter-label">🔍 Buscar</label>
+          <input class="filter-input" id="searchInput"
+            type="text" placeholder="Cliente, pedido, produto, categoria...">
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Status</label>
+          <select class="filter-select" id="statusFilter">
+            <option value="">Todos os status</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Prioridade</label>
+          <select class="filter-select" id="priorityFilter">
+            <option value="">Todas as prioridades</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Categoria</label>
+          <select class="filter-select" id="categoryFilter">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">&nbsp;</label>
+          <button class="btn-clear" onclick="clearFilters()">✕ Limpar</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-card">
+        <div class="table-head">
+          <div class="table-title">Lista de Atendimentos</div>
+          <span class="table-count" id="filteredCount">— registros</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="ID">ID</th>
+                <th data-sort="Data_Abertura">Data</th>
+                <th data-sort="Numero_Pedido">Pedido</th>
+                <th data-sort="Nome_Cliente">Cliente</th>
+                <th data-sort="Produto">Produto</th>
+                <th data-sort="Categoria">Categoria</th>
+                <th data-sort="Prioridade">Prioridade</th>
+                <th data-sort="Status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="mainTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+
+    </div>
+
+    <!-- ============================================================
+         PAGE: CATEGORIAS
+    ============================================================ -->
+    <div class="page" id="page-categorias">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Atendimentos por <span>Categoria</span></div>
+          <div class="section-sub">Filtre e explore por categoria de atendimento</div>
+        </div>
+      </div>
+
+      <div class="category-bar" id="catTabs"></div>
+
+      <div class="table-card">
+        <div class="table-head">
+          <div class="table-title" id="catTableTitle">Todos</div>
+          <span class="table-count" id="catCount">— registros</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Produto</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="catTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PAGE: ANALYTICS
+    ============================================================ -->
+    <div class="page" id="page-analytics">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Analytics <span>Avançado</span></div>
+          <div class="section-sub">Métricas detalhadas do SAC</div>
+        </div>
+      </div>
+
+      <div class="analytics-grid" id="analyticsGrid"></div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-card-title">Distribuição por Prioridade</div>
+          <div id="chartPrioridade"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">Categorias Mais Frequentes</div>
+          <div id="chartCategorias"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+/* ============================================================
+   CONFIGURAÇÃO
+============================================================ */
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDAfx9K1SwIpQF9zYl-zgKJ2PqzImSZhGjgbef3BaJ6SBJYwqqy49pEwL6RQxthzhyeX4Su7_zvsx_/pub?gid=0&single=true&output=csv";
+const REFRESH_INTERVAL = 90000;
+const ROWS_PER_PAGE = 15;
+
+/* ============================================================
+   STATE
+============================================================ */
+let allData = [];
+let filteredData = [];
+let currentPage = 1;
+let sortCol = '';
+let sortDir = 1;
+let activeCat = 'all';
+
+/* ============================================================
+   DOM HELPERS
+============================================================ */
+const $ = id => document.getElementById(id);
+function esc(v) {
+  if (v == null) return '—';
+  return String(v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+/* ============================================================
+   PARSE CSV (handles quoted fields)
+============================================================ */
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+
+  const headers = parseCSVLine(lines[0]);
+  return lines.slice(1)
+    .filter(l => l.trim())
+    .map(line => {
+      const vals = parseCSVLine(line);
+      const row = {};
+      headers.forEach((h, i) => row[h.trim()] = (vals[i] || '').trim());
+      return row;
     });
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '';
+  let inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && !inQuote) { inQuote = true; }
+    else if (ch === '"' && inQuote) { inQuote = false; }
+    else if (ch === ',' && !inQuote) { result.push(cur); cur = ''; }
+    else { cur += ch; }
+  }
+  result.push(cur);
+  return result;
+}
+
+/* ============================================================
+   LOAD CSV
+============================================================ */
+async function loadCSV(manual = false) {
+  setStatus('loading', 'Carregando dados...');
+  if (manual) {
+    const btn = $('btnRefresh');
+    btn.classList.add('spinning');
+    setTimeout(() => btn.classList.remove('spinning'), 1000);
   }
 
-  // ===============================
-  // FILTROS
-  // ===============================
-
-  function updateFilters(data) {
-
-    // Status únicos
-    const statuses = [
-      ...new Set(data.map(item => item.Status || ""))
-    ];
-
-    statusFilter.innerHTML =
-      `<option value="">Todos</option>`;
-
-    statuses.forEach(status => {
-
-      if (!status) return;
-
-      const option =
-        document.createElement("option");
-
-      option.value = status;
-      option.textContent = status;
-
-      statusFilter.appendChild(option);
-    });
-
-    // Prioridades únicas
-    const priorities = [
-      ...new Set(data.map(item => item.Prioridade || ""))
-    ];
-
-    priorityFilter.innerHTML =
-      `<option value="">Todas</option>`;
-
-    priorities.forEach(priority => {
-
-      if (!priority) return;
-
-      const option =
-        document.createElement("option");
-
-      option.value = priority;
-      option.textContent = priority;
-
-      priorityFilter.appendChild(option);
-    });
+  try {
+    const res = await fetch(CSV_URL + '&t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    allData = parseCSV(text);
+    filteredData = [...allData];
+    renderAll();
+    populateFilters();
+    setStatus('success', `${allData.length} registros carregados`);
+    const now = new Date();
+    $('lastUpdate').textContent = 'Atualizado: ' +
+      now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+    $('badgeTotal').textContent = allData.length;
+    $('topbarMeta').textContent = now.toLocaleTimeString('pt-BR');
+  } catch (e) {
+    setStatus('error', 'Erro ao carregar CSV');
+    console.error(e);
   }
+}
 
-  // ===============================
-  // FILTRAGEM
-  // ===============================
+function manualRefresh() { loadCSV(true); }
 
-  function applyFilters() {
+function setStatus(type, msg) {
+  const pill = $('statusPill');
+  pill.className = 'status-pill ' + type;
+  $('statusText').textContent = msg;
+}
 
-    const search =
-      searchInput.value.toLowerCase();
+/* ============================================================
+   RENDER ALL
+============================================================ */
+function renderAll() {
+  renderKPIs(allData);
+  renderChartProdutos(allData);
+  renderDonut(allData);
+  renderLatest(allData);
+  applyFilters();
+  renderCategoryPage();
+  renderAnalytics();
+}
 
-    const status =
-      statusFilter.value.toLowerCase();
+/* ============================================================
+   KPIs
+============================================================ */
+function renderKPIs(data) {
+  $('kpiTotal').textContent = data.length;
 
-    const priority =
-      priorityFilter.value.toLowerCase();
+  const abertos = data.filter(r =>
+    (r.Status || '').toLowerCase().includes('aberto')).length;
+  $('kpiAbertos').textContent = abertos;
 
-    const filtered = allData.filter(item => {
+  const criticos = data.filter(r => {
+    const p = (r.Prioridade || '').toLowerCase();
+    return p.includes('crít') || p.includes('crit');
+  }).length;
+  $('kpiCriticos').textContent = criticos;
 
-      const cliente =
-        (item.Nome_Cliente || "").toLowerCase();
+  const freq = countBy(data, 'Produto');
+  const top = Object.entries(freq).sort((a,b) => b[1]-a[1])[0];
+  $('kpiTopProduto').textContent = top ? top[0] : '—';
+}
 
-      const pedido =
-        (item.Numero_Pedido || "").toLowerCase();
+/* ============================================================
+   CHART: PRODUTOS (horizontal bars)
+============================================================ */
+function renderChartProdutos(data) {
+  const freq = countBy(data, 'Produto');
+  const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const max = sorted[0]?.[1] || 1;
 
-      const produto =
-        (item.Produto || "").toLowerCase();
+  const colors = [
+    'linear-gradient(90deg,#ff6b2b,#ff9a5c)',
+    'linear-gradient(90deg,#8b5cf6,#a78bfa)',
+    'linear-gradient(90deg,#38bdf8,#7dd3fc)',
+    'linear-gradient(90deg,#22d3a0,#6ee7b7)',
+    'linear-gradient(90deg,#f43f5e,#fb7185)',
+    'linear-gradient(90deg,#fbbf24,#fcd34d)',
+    'linear-gradient(90deg,#818cf8,#a5b4fc)',
+  ];
 
-      const itemStatus =
-        (item.Status || "").toLowerCase();
+  $('chartProdutos').innerHTML = sorted.map(([name, count], i) => `
+    <div class="bar-item">
+      <div class="bar-meta">
+        <span class="bar-name">${esc(name)}</span>
+        <span class="bar-val" style="color:${['#ff6b2b','#8b5cf6','#38bdf8','#22d3a0','#f43f5e','#fbbf24','#818cf8'][i]}">${count}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/max*100).toFixed(1)}%;background:${colors[i]}"></div>
+      </div>
+    </div>
+  `).join('');
+}
 
-      const itemPriority =
-        (item.Prioridade || "").toLowerCase();
+/* ============================================================
+   DONUT: STATUS
+============================================================ */
+function renderDonut(data) {
+  const freq = countBy(data, 'Status');
+  const entries = Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+  const total = data.length || 1;
 
-      const matchesSearch =
-        cliente.includes(search) ||
-        pedido.includes(search) ||
-        produto.includes(search) ||
-        itemStatus.includes(search);
+  const palette = ['#ff6b2b','#8b5cf6','#38bdf8','#22d3a0','#f43f5e','#fbbf24'];
 
-      const matchesStatus =
-        !status ||
-        itemStatus === status;
+  // Build conic-gradient
+  let pct = 0;
+  const segments = entries.map(([name, count], i) => {
+    const share = (count / total) * 100;
+    const seg = `${palette[i % palette.length]} ${pct.toFixed(1)}% ${(pct+share).toFixed(1)}%`;
+    pct += share;
+    return seg;
+  });
 
-      const matchesPriority =
-        !priority ||
-        itemPriority === priority;
+  // Abertos pct for hole label
+  const abertos = entries.find(([k]) => k.toLowerCase().includes('aberto'));
+  const abtPct = abertos ? Math.round((abertos[1]/total)*100) : 0;
 
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesPriority
-      );
+  $('donutEl').style.background = `conic-gradient(${segments.join(',')})`;
+  $('donutEl').innerHTML = `
+    <div class="donut-hole">
+      <div class="donut-pct">${abtPct}%</div>
+      <div class="donut-pct-label">abertos</div>
+    </div>`;
+
+  $('donutLegend').innerHTML = entries.slice(0,5).map(([name, count], i) => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${palette[i % palette.length]}"></div>
+      <span class="legend-name">${esc(name)}</span>
+      <span class="legend-val">${count}</span>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   LATEST TABLE (overview)
+============================================================ */
+function renderLatest(data) {
+  const rows = [...data].slice(0, 10);
+  $('latestCount').textContent = rows.length + ' / ' + data.length + ' registros';
+  $('latestBody').innerHTML = rows.length
+    ? rows.map(r => rowHTML(r, ['ID','Data_Abertura','Nome_Cliente','Produto','Categoria','Prioridade','Status'])).join('')
+    : emptyRow(7);
+}
+
+/* ============================================================
+   POPULATE FILTERS
+============================================================ */
+function populateFilters() {
+  fillSelect('statusFilter',   unique(allData, 'Status'));
+  fillSelect('priorityFilter', unique(allData, 'Prioridade'));
+  fillSelect('categoryFilter', unique(allData, 'Categoria'));
+}
+
+function fillSelect(id, values) {
+  const sel = $(id);
+  const first = sel.options[0].outerHTML;
+  sel.innerHTML = first + values.map(v =>
+    `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+}
+
+/* ============================================================
+   FILTERS (atendimentos page)
+============================================================ */
+function applyFilters() {
+  const search = ($('searchInput').value || '').toLowerCase();
+  const status = ($('statusFilter').value || '').toLowerCase();
+  const priority = ($('priorityFilter').value || '').toLowerCase();
+  const category = ($('categoryFilter').value || '').toLowerCase();
+
+  filteredData = allData.filter(r => {
+    const haystack = [r.Nome_Cliente, r.Numero_Pedido, r.Produto, r.Categoria, r.Status, r.ID]
+      .map(v => (v || '').toLowerCase()).join(' ');
+    const ms = !search || haystack.includes(search);
+    const mv = !status   || (r.Status    || '').toLowerCase() === status;
+    const mp = !priority || (r.Prioridade|| '').toLowerCase() === priority;
+    const mc = !category || (r.Categoria || '').toLowerCase() === category;
+    return ms && mv && mp && mc;
+  });
+
+  currentPage = 1;
+  renderMainTable();
+}
+
+function clearFilters() {
+  ['searchInput','statusFilter','priorityFilter','categoryFilter']
+    .forEach(id => { const el = $(id); if (el.tagName==='INPUT') el.value=''; else el.selectedIndex=0; });
+  applyFilters();
+}
+
+/* ============================================================
+   MAIN TABLE (atendimentos)
+============================================================ */
+function renderMainTable() {
+  const total = filteredData.length;
+  const totalPages = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+  currentPage = Math.min(currentPage, totalPages);
+
+  const start = (currentPage - 1) * ROWS_PER_PAGE;
+  const slice = filteredData.slice(start, start + ROWS_PER_PAGE);
+
+  $('filteredCount').textContent = total + ' registro' + (total !== 1 ? 's' : '');
+  $('mainTableBody').innerHTML = slice.length
+    ? slice.map(r => rowHTML(r, ['ID','Data_Abertura','Numero_Pedido','Nome_Cliente','Produto','Categoria','Prioridade','Status'])).join('')
+    : emptyRow(8);
+
+  renderPagination(total, totalPages);
+}
+
+function renderPagination(total, totalPages) {
+  const pg = $('pagination');
+  if (total === 0) { pg.innerHTML = ''; return; }
+
+  const start = (currentPage - 1) * ROWS_PER_PAGE + 1;
+  const end = Math.min(currentPage * ROWS_PER_PAGE, total);
+
+  let btns = '';
+  const range = pageRange(currentPage, totalPages);
+  range.forEach(p => {
+    if (p === '...') btns += `<button class="page-btn" disabled>…</button>`;
+    else btns += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+  });
+
+  pg.innerHTML = `
+    <span class="page-info">Exibindo ${start}–${end} de ${total}</span>
+    <div class="page-btns">
+      <button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>
+      ${btns}
+      <button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>›</button>
+    </div>`;
+}
+
+function pageRange(cur, total) {
+  if (total <= 7) return Array.from({length:total},(_,i)=>i+1);
+  if (cur <= 4) return [1,2,3,4,5,'...',total];
+  if (cur >= total-3) return [1,'...',total-4,total-3,total-2,total-1,total];
+  return [1,'...',cur-1,cur,cur+1,'...',total];
+}
+
+function goPage(p) {
+  const total = Math.ceil(filteredData.length / ROWS_PER_PAGE);
+  if (p < 1 || p > total) return;
+  currentPage = p;
+  renderMainTable();
+}
+
+/* ============================================================
+   SORT
+============================================================ */
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.sort;
+    if (sortCol === col) sortDir *= -1;
+    else { sortCol = col; sortDir = 1; }
+
+    document.querySelectorAll('th[data-sort]').forEach(t =>
+      t.className = t.dataset.sort === col ? (sortDir===1?'sort-asc':'sort-desc') : '');
+
+    filteredData.sort((a,b) => {
+      const av = (a[col]||'').toLowerCase();
+      const bv = (b[col]||'').toLowerCase();
+      return av < bv ? -sortDir : av > bv ? sortDir : 0;
     });
 
-    renderDashboard(filtered);
-  }
+    currentPage = 1;
+    renderMainTable();
+  });
+});
 
-  // ===============================
-  // EVENTOS
-  // ===============================
+/* ============================================================
+   CATEGORY PAGE
+============================================================ */
+function renderCategoryPage() {
+  const cats = unique(allData, 'Categoria');
 
-  searchInput.addEventListener(
-    "input",
-    applyFilters
-  );
+  // Build tabs
+  const tabsEl = $('catTabs');
+  const allCount = allData.length;
+  tabsEl.innerHTML = `<button class="cat-tab ${activeCat==='all'?'active':''}" onclick="selectCat('all')">
+    Todos <span class="cat-count">${allCount}</span>
+  </button>` + cats.map(c => {
+    const cnt = allData.filter(r=>(r.Categoria||'')=== c).length;
+    return `<button class="cat-tab ${activeCat===c?'active':''}" onclick="selectCat('${c.replace(/'/g,"\\'")}')">
+      ${esc(c)} <span class="cat-count">${cnt}</span>
+    </button>`;
+  }).join('');
 
-  statusFilter.addEventListener(
-    "change",
-    applyFilters
-  );
+  renderCatTable();
+}
 
-  priorityFilter.addEventListener(
-    "change",
-    applyFilters
-  );
+function selectCat(cat) {
+  activeCat = cat;
+  renderCategoryPage();
+}
 
-  // ===============================
-  // AUTO UPDATE
-  // ===============================
+function renderCatTable() {
+  const data = activeCat === 'all'
+    ? allData
+    : allData.filter(r => (r.Categoria||'') === activeCat);
 
-  loadCSV();
+  $('catTableTitle').textContent = activeCat === 'all' ? 'Todos' : activeCat;
+  $('catCount').textContent = data.length + ' registros';
+  $('catTableBody').innerHTML = data.length
+    ? data.map(r => rowHTML(r, ['ID','Data_Abertura','Nome_Cliente','Produto','Prioridade','Status'])).join('')
+    : emptyRow(6);
+}
 
-  setInterval(() => {
-    loadCSV();
-  }, REFRESH_INTERVAL);
+/* ============================================================
+   ANALYTICS PAGE
+============================================================ */
+function renderAnalytics() {
+  const total = allData.length;
+  const abertos = allData.filter(r => (r.Status||'').toLowerCase().includes('aberto')).length;
+  const fechados = total - abertos;
+  const criticos = allData.filter(r => {
+    const p = (r.Prioridade||'').toLowerCase();
+    return p.includes('crít') || p.includes('crit');
+  }).length;
+  const cats = unique(allData, 'Categoria').length;
+  const produtos = unique(allData, 'Produto').length;
+  const pctFechados = total ? Math.round((fechados/total)*100) : 0;
 
+  const stats = [
+    { icon:'📋', label:'Total Registros',       val: total,       color:'var(--orange)' },
+    { icon:'🔓', label:'Abertos',                val: abertos,     color:'var(--cyan)' },
+    { icon:'✅', label:'Fechados',               val: fechados,    color:'var(--success)' },
+    { icon:'🚨', label:'Críticos',               val: criticos,    color:'var(--danger)' },
+    { icon:'🗂️', label:'Categorias Distintas',   val: cats,        color:'var(--purple)' },
+    { icon:'📦', label:'Produtos Distintos',      val: produtos,    color:'var(--warning)' },
+    { icon:'📈', label:'Taxa Resolução',          val: pctFechados + '%', color:'var(--success)' },
+    { icon:'⚡', label:'Atualização Auto',        val: '90s',       color:'var(--cyan)' },
+  ];
+
+  $('analyticsGrid').innerHTML = stats.map(s => `
+    <div class="mini-stat">
+      <div class="mini-icon" style="background:color-mix(in srgb, ${s.color} 15%, transparent)">${s.icon}</div>
+      <div>
+        <div class="mini-label">${s.label}</div>
+        <div class="mini-value" style="color:${s.color}">${s.val}</div>
+      </div>
+    </div>`).join('');
+
+  // Prioridade chart
+  const freqP = countBy(allData, 'Prioridade');
+  const sortedP = Object.entries(freqP).sort((a,b)=>b[1]-a[1]);
+  const maxP = sortedP[0]?.[1] || 1;
+  const colorsP = ['var(--danger)','var(--orange)','var(--purple)','var(--cyan)','var(--success)'];
+  $('chartPrioridade').innerHTML = sortedP.map(([name, count], i) => `
+    <div class="bar-item">
+      <div class="bar-meta">
+        <span class="bar-name">${esc(name)}</span>
+        <span class="bar-val" style="color:${colorsP[i%5]}">${count}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/maxP*100).toFixed(1)}%;background:${colorsP[i%5]}"></div>
+      </div>
+    </div>`).join('');
+
+  // Categoria chart
+  const freqC = countBy(allData, 'Categoria');
+  const sortedC = Object.entries(freqC).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxC = sortedC[0]?.[1] || 1;
+  const colorsC = [
+    'linear-gradient(90deg,#ff6b2b,#ff9a5c)',
+    'linear-gradient(90deg,#8b5cf6,#a78bfa)',
+    'linear-gradient(90deg,#38bdf8,#7dd3fc)',
+    'linear-gradient(90deg,#22d3a0,#6ee7b7)',
+    'linear-gradient(90deg,#f43f5e,#fb7185)',
+    'linear-gradient(90deg,#fbbf24,#fcd34d)',
+    'linear-gradient(90deg,#818cf8,#a5b4fc)',
+    'linear-gradient(90deg,#34d399,#6ee7b7)',
+  ];
+  $('chartCategorias').innerHTML = sortedC.map(([name, count], i) => `
+    <div class="bar-item">
+      <div class="bar-meta">
+        <span class="bar-name">${esc(name)}</span>
+        <span class="bar-val">${count}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/maxC*100).toFixed(1)}%;background:${colorsC[i%8]}"></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   ROW BUILDER
+============================================================ */
+function rowHTML(r, cols) {
+  const cells = cols.map(col => {
+    const v = r[col] || '—';
+    switch(col) {
+      case 'ID':          return `<td class="td-id">${esc(v)}</td>`;
+      case 'Nome_Cliente':return `<td class="td-cliente">${esc(v)}</td>`;
+      case 'Status':      return `<td>${statusTag(v)}</td>`;
+      case 'Prioridade':  return `<td>${priorityTag(v)}</td>`;
+      default:            return `<td>${esc(v)}</td>`;
+    }
+  });
+  return `<tr>${cells.join('')}</tr>`;
+}
+
+function statusTag(v) {
+  const lv = v.toLowerCase();
+  let cls = 'tag-default';
+  if (lv.includes('aberto'))  cls = 'tag-aberto';
+  if (lv.includes('fechado') || lv.includes('resolvido') || lv.includes('encerrado')) cls = 'tag-fechado';
+  return `<span class="tag ${cls}">${esc(v)}</span>`;
+}
+
+function priorityTag(v) {
+  const lv = v.toLowerCase();
+  let cls = 'tag-default';
+  if (lv.includes('crít') || lv.includes('crit')) cls = 'tag-critica';
+  else if (lv.includes('alta'))   cls = 'tag-alta';
+  else if (lv.includes('média') || lv.includes('media')) cls = 'tag-media';
+  else if (lv.includes('baixa'))  cls = 'tag-baixa';
+  return `<span class="tag ${cls}">${esc(v)}</span>`;
+}
+
+function emptyRow(cols) {
+  return `<tr><td colspan="${cols}" style="text-align:center;padding:40px 16px;color:var(--text-muted)">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-text">Nenhum registro encontrado</div>
+  </td></tr>`;
+}
+
+/* ============================================================
+   UTILS
+============================================================ */
+function countBy(data, key) {
+  const freq = {};
+  data.forEach(r => {
+    const k = r[key] || 'Não informado';
+    freq[k] = (freq[k]||0) + 1;
+  });
+  return freq;
+}
+
+function unique(data, key) {
+  return [...new Set(data.map(r => r[key] || '').filter(Boolean))].sort();
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const page = item.dataset.page;
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+
+    const titles = {
+      overview:    '📊 Visão Geral',
+      atendimentos:'📋 Atendimentos',
+      categorias:  '🗂️ Categorias',
+      analytics:   '📈 Analytics'
+    };
+    $('pageTitle').textContent = titles[page] || page;
+  });
+});
+
+/* ============================================================
+   FILTER EVENTS
+============================================================ */
+['searchInput','statusFilter','priorityFilter','categoryFilter'].forEach(id => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', applyFilters);
+});
+
+/* ============================================================
+   INIT
+============================================================ */
+loadCSV();
+setInterval(loadCSV, REFRESH_INTERVAL);
 </script>
 
 </body>
